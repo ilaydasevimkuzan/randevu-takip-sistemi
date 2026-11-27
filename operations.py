@@ -122,13 +122,20 @@ def randevulari_listele(
     return sorted(liste, key=lambda r: (r.tarih, r.saat, r.randevu_id))
 
 
+def _turkce_kucuk_harf(metin: str) -> str:
+    """Türkçe büyük/küçük harf dönüşümünü (İ/I ayrımıyla) tutarlı hale getirir."""
+    return metin.replace("İ", "i").replace("I", "ı").lower()
+
+
 def randevu_ara(randevular: list[Randevu], musteri_adi: str) -> list[Randevu]:
     """Müşteri adına göre büyük/küçük harf duyarsız arama yapar."""
-    aranan = musteri_adi.strip().casefold()
+    aranan = _turkce_kucuk_harf(musteri_adi.strip())
     if not aranan:
         raise ValueError("Aramak için en az bir karakter girmelisiniz.")
 
-    eslesenler = [r for r in randevular if aranan in r.musteri_adi.casefold()]
+    eslesenler = [
+        r for r in randevular if aranan in _turkce_kucuk_harf(r.musteri_adi)
+    ]
     return sorted(eslesenler, key=lambda r: (r.tarih, r.saat, r.randevu_id))
 
 
