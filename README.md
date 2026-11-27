@@ -26,12 +26,17 @@ Bu proje, **İleri Yazılım Teknikleri** dersi ödevi kapsamında bir sağlıkl
 
 ## Kurulum ve Çalıştırma
 
-### Seçenek 1: Visual Studio Üzerinden Çalıştırma
+### Seçenek 1: Visual Studio Code (VS Code - Mavi Simgeli) Üzerinden Çalıştırma
+1. **Visual Studio Code** programını açın ve **File > Open Folder...** menüsünden bu proje klasörünü (`keen-davinci`) seçin.
+2. Proje `.venv` sanal ortamına ve `main.py` çalıştırma ayarına hazır olarak gelecektir.
+3. Sağ üstteki **Run Python File** (▶) butonuna basarak veya **F5** tuşuyla `main.py` dosyasını çalıştırabilirsiniz.
+
+### Seçenek 2: Visual Studio IDE (Mor Simgeli) Üzerinden Çalıştırma
 1. `RandevuTakipSistemi.sln` dosyasını **Visual Studio** ile açın.
 2. Python ortamı olarak proje içindeki `.venv` ortamını seçin (veya terminalden `pip install -r requirements.txt` komutunu çalıştırın).
 3. `main.py` başlangıç dosyası olarak ayarlıdır; **F5** veya **Start Without Debugging (Ctrl+F5)** ile programı çalıştırabilirsiniz.
 
-### Seçenek 2: Terminal Üzerinden Çalıştırma
+### Seçenek 3: Terminal Üzerinden Çalıştırma
 ```bash
 # Sanal ortamı oluşturup bağımlılıkları yüklemek için (ilk seferde)
 python -m venv .venv
