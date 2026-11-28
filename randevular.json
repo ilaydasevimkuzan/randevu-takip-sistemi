@@ -298,5 +298,19 @@
     "sure_saat": 1,
     "ek_hizmet_ucreti": 300.0,
     "ozel_not": "Özel terapist talebi"
+  },
+  {
+    "randevu_id": 25,
+    "randevu_tipi": "VIP",
+    "musteri_adi": "ilayda sevim kuzan",
+    "tarih": "2020-05-12",
+    "saat": "11:23",
+    "hizmet_turu": "Sauna & Detoks",
+    "ucret": 1100.0,
+    "maliyet": 320.0,
+    "durum": "Aktif",
+    "sure_saat": 1,
+    "ek_hizmet_ucreti": 300.0,
+    "ozel_not": "Özel oda ve bitki çayı ikramı"
   }
 ]

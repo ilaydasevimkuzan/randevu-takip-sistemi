@@ -4,7 +4,7 @@ Ana program giriş noktası.
 """
 
 import sys
-
+ 
 from models import (
     DURUM_AKTIF,
     DURUM_IPTAL,
