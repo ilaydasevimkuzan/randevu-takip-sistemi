@@ -1,72 +1,33 @@
-"""
-Sağlıklı Yaşam Kompleksi Randevu Takip Sistemi - Veri Modelleri (OOP ve Kalıtım).
-"""
-
-from typing import Any
-
 DURUM_AKTIF = "Aktif"
 DURUM_TAMAMLANDI = "Tamamlandı"
 DURUM_IPTAL = "İptal Edildi"
 GECERLI_DURUMLAR = {DURUM_AKTIF, DURUM_TAMAMLANDI, DURUM_IPTAL}
 
-# Hizmet türleri, seans ücretleri ve işletme maliyetleri (TL)
-HIZMET_KATALOGU: dict[str, dict[str, Any]] = {
-    "1": {
-        "ad": "Masaj Terapisi",
-        "ucret": 1200.0,
-        "maliyet": 400.0,
-        "aciklama": "60 dakikalık klasik veya aromaterapi masajı",
-    },
-    "2": {
-        "ad": "Spa & Hamam",
-        "ucret": 1500.0,
-        "maliyet": 550.0,
-        "aciklama": "Geleneksel Türk hamamı, kese ve köpük bakımı",
-    },
-    "3": {
-        "ad": "Pilates & Fitness",
-        "ucret": 900.0,
-        "maliyet": 250.0,
-        "aciklama": "Birebir eğitmen eşliğinde 1 saatlik pilates/fitness dersi",
-    },
-    "4": {
-        "ad": "Cilt Bakımı",
-        "ucret": 1400.0,
-        "maliyet": 500.0,
-        "aciklama": "Derinlemesine medikal cilt temizliği ve nem terapisi",
-    },
-    "5": {
-        "ad": "Diyetisyen Danışmanlığı",
-        "ucret": 1000.0,
-        "maliyet": 200.0,
-        "aciklama": "Vücut analizi ve kişiye özel beslenme programı",
-    },
-    "6": {
-        "ad": "Sauna & Detoks",
-        "ucret": 800.0,
-        "maliyet": 220.0,
-        "aciklama": "Sauna, buhar odası ve detoks içecek seansı",
-    },
+HIZMET_KATALOGU = {
+    "1": {"ad": "Masaj Terapisi", "ucret": 1200.0, "maliyet": 400.0},
+    "2": {"ad": "Spa & Hamam", "ucret": 1500.0, "maliyet": 550.0},
+    "3": {"ad": "Pilates & Fitness", "ucret": 900.0, "maliyet": 250.0},
+    "4": {"ad": "Cilt Bakımı", "ucret": 1400.0, "maliyet": 500.0},
+    "5": {"ad": "Diyetisyen Danışmanlığı", "ucret": 1000.0, "maliyet": 200.0},
+    "6": {"ad": "Sauna & Detoks", "ucret": 800.0, "maliyet": 220.0},
 }
 
 
 class Randevu:
-    """Tüm randevu türleri için temel (taban) sınıf."""
-
-    randevu_tipi: str = "Genel"
+    randevu_tipi = "Genel"
 
     def __init__(
         self,
-        randevu_id: int,
-        musteri_adi: str,
-        tarih: str,
-        saat: str,
-        hizmet_turu: str,
-        ucret: float,
-        maliyet: float,
-        durum: str = DURUM_AKTIF,
-        sure_saat: int = 1,
-    ) -> None:
+        randevu_id,
+        musteri_adi,
+        tarih,
+        saat,
+        hizmet_turu,
+        ucret,
+        maliyet,
+        durum=DURUM_AKTIF,
+        sure_saat=1,
+    ):
         if not musteri_adi or not musteri_adi.strip():
             raise ValueError("Müşteri adı boş bırakılamaz.")
         if durum not in GECERLI_DURUMLAR:
@@ -84,34 +45,29 @@ class Randevu:
         self.durum = durum
         self.sure_saat = int(sure_saat)
 
-    def kar_hesapla(self) -> float:
-        """Randevudan elde edilen net kârı döndürür."""
+    def kar_hesapla(self):
         return self.ucret - self.maliyet
 
-    def kar_yuzdesi_hesapla(self) -> float:
-        """Randevunun kâr yüzdesini (gelire göre) döndürür."""
+    def kar_yuzdesi_hesapla(self):
         if self.ucret <= 0:
             return 0.0
         return (self.kar_hesapla() / self.ucret) * 100.0
 
-    def tamamla(self) -> None:
-        """Aktif randevuyu tamamlandı olarak işaretler."""
+    def tamamla(self):
         if self.durum == DURUM_TAMAMLANDI:
             raise ValueError("Bu randevu zaten tamamlanmış durumda.")
         if self.durum == DURUM_IPTAL:
             raise ValueError("İptal edilmiş bir randevu tamamlanamaz.")
         self.durum = DURUM_TAMAMLANDI
 
-    def iptal_et(self) -> None:
-        """Aktif randevuyu iptal edildi olarak işaretler."""
+    def iptal_et(self):
         if self.durum == DURUM_IPTAL:
             raise ValueError("Bu randevu zaten iptal edilmiş durumda.")
         if self.durum == DURUM_TAMAMLANDI:
             raise ValueError("Tamamlanmış bir randevu iptal edilemez.")
         self.durum = DURUM_IPTAL
 
-    def to_dict(self) -> dict[str, Any]:
-        """Randevu bilgilerini JSON kaydı için sözlüğe dönüştürür."""
+    def to_dict(self):
         return {
             "randevu_id": self.randevu_id,
             "randevu_tipi": self.randevu_tipi,
@@ -125,8 +81,7 @@ class Randevu:
             "sure_saat": self.sure_saat,
         }
 
-    def ozet_satiri(self) -> str:
-        """Terminal tablosunda gösterilecek tek satırlık özet metni döndürür."""
+    def ozet_satiri(self):
         return (
             f"#{self.randevu_id:<3} | {self.tarih} {self.saat} | "
             f"{self.musteri_adi:<20} | {self.hizmet_turu:<24} | "
@@ -134,8 +89,7 @@ class Randevu:
         )
 
     @classmethod
-    def from_dict(cls, veri: dict[str, Any]) -> "Randevu":
-        """Sözlük verisinden Randevu nesnesi üretir."""
+    def from_dict(cls, veri):
         return cls(
             randevu_id=veri["randevu_id"],
             musteri_adi=veri["musteri_adi"],
@@ -150,22 +104,20 @@ class Randevu:
 
 
 class StandartRandevu(Randevu):
-    """Standart 1 saatlik sağlıklı yaşam kompleksi randevusu."""
-
-    randevu_tipi: str = "Standart"
+    randevu_tipi = "Standart"
 
     def __init__(
         self,
-        randevu_id: int,
-        musteri_adi: str,
-        tarih: str,
-        saat: str,
-        hizmet_turu: str,
-        ucret: float,
-        maliyet: float,
-        durum: str = DURUM_AKTIF,
-        sure_saat: int = 1,
-    ) -> None:
+        randevu_id,
+        musteri_adi,
+        tarih,
+        saat,
+        hizmet_turu,
+        ucret,
+        maliyet,
+        durum=DURUM_AKTIF,
+        sure_saat=1,
+    ):
         super().__init__(
             randevu_id=randevu_id,
             musteri_adi=musteri_adi,
@@ -180,26 +132,24 @@ class StandartRandevu(Randevu):
 
 
 class VipRandevu(Randevu):
-    """Özel oda, ikram ve öncelikli terapist içeren VIP randevu sınıfı."""
-
-    randevu_tipi: str = "VIP"
-    VIP_EK_UCRET: float = 300.0
-    VIP_EK_MALIYET: float = 100.0
+    randevu_tipi = "VIP"
+    VIP_EK_UCRET = 300.0
+    VIP_EK_MALIYET = 100.0
 
     def __init__(
         self,
-        randevu_id: int,
-        musteri_adi: str,
-        tarih: str,
-        saat: str,
-        hizmet_turu: str,
-        ucret: float,
-        maliyet: float,
-        durum: str = DURUM_AKTIF,
-        sure_saat: int = 1,
-        ek_hizmet_ucreti: float = VIP_EK_UCRET,
-        ozel_not: str = "Özel oda ve bitki çayı ikramı",
-    ) -> None:
+        randevu_id,
+        musteri_adi,
+        tarih,
+        saat,
+        hizmet_turu,
+        ucret,
+        maliyet,
+        durum=DURUM_AKTIF,
+        sure_saat=1,
+        ek_hizmet_ucreti=VIP_EK_UCRET,
+        ozel_not="Özel oda ve bitki çayı ikramı",
+    ):
         super().__init__(
             randevu_id=randevu_id,
             musteri_adi=musteri_adi,
@@ -214,21 +164,17 @@ class VipRandevu(Randevu):
         self.ek_hizmet_ucreti = float(ek_hizmet_ucreti)
         self.ozel_not = ozel_not.strip() if ozel_not else "VIP Paket"
 
-    def to_dict(self) -> dict[str, Any]:
-        """VIP ek alanlarını da içeren sözlük çıktısı üretir."""
+    def to_dict(self):
         veri = super().to_dict()
         veri["ek_hizmet_ucreti"] = self.ek_hizmet_ucreti
         veri["ozel_not"] = self.ozel_not
         return veri
 
-    def ozet_satiri(self) -> str:
-        """VIP randevu için özel notu da gösteren satır döndürür."""
-        temel_satir = super().ozet_satiri()
-        return f"{temel_satir} | Not: {self.ozel_not}"
+    def ozet_satiri(self):
+        return f"{super().ozet_satiri()} | Not: {self.ozel_not}"
 
     @classmethod
-    def from_dict(cls, veri: dict[str, Any]) -> "VipRandevu":
-        """Sözlük verisinden VipRandevu nesnesi üretir."""
+    def from_dict(cls, veri):
         return cls(
             randevu_id=veri["randevu_id"],
             musteri_adi=veri["musteri_adi"],
@@ -244,8 +190,7 @@ class VipRandevu(Randevu):
         )
 
 
-def randevu_nesnesi_olustur(veri: dict[str, Any]) -> Randevu:
-    """JSON'dan okunan sözlüğün tipine göre uygun Randevu alt sınıfını döndürür."""
+def randevu_nesnesi_olustur(veri):
     tip = str(veri.get("randevu_tipi", "Standart")).strip().upper()
     if tip == "VIP":
         return VipRandevu.from_dict(veri)

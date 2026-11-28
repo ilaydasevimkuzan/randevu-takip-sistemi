@@ -1,7 +1,3 @@
-"""
-Randevu Takip Sistemi için birim testleri.
-"""
-
 from pathlib import Path
 import tempfile
 import unittest
@@ -26,41 +22,36 @@ from storage import VARSAYILAN_DOSYA_YOLU, randevulari_kaydet, randevulari_yukle
 
 
 class TestRandevuTakipSistemi(unittest.TestCase):
-    """Tüm temel özellikleri, kalıtımı, JSON kaydını ve analizleri doğrular."""
-
-    def test_ornek_json_verisi_yukleme_ve_kayit_sayisi(self) -> None:
+    def test_ornek_json_verisi_yukleme_ve_kayit_sayisi(self):
         randevular = randevulari_yukle(VARSAYILAN_DOSYA_YOLU)
         self.assertGreaterEqual(len(randevular), 20)
         self.assertTrue(all(isinstance(r, Randevu) for r in randevular))
         self.assertTrue(any(isinstance(r, VipRandevu) for r in randevular))
         self.assertTrue(any(isinstance(r, StandartRandevu) for r in randevular))
 
-    def test_kalitim_yapisi(self) -> None:
+    def test_kalitim_yapisi(self):
         self.assertTrue(issubclass(StandartRandevu, Randevu))
         self.assertTrue(issubclass(VipRandevu, Randevu))
 
-    def test_randevu_ekle_ve_cakisma_engeli(self) -> None:
-        randevular: list[Randevu] = []
+    def test_randevu_ekle_ve_cakisma_engeli(self):
+        randevular = []
         r1 = randevu_ekle(randevular, "Ali Veli", "2026-12-10", "14:00", "1")
         self.assertEqual(r1.durum, DURUM_AKTIF)
         self.assertEqual(r1.ucret, 1200.0)
 
-        # Aynı gün ve aynı saatte ikinci aktif randevu engellenmeli
         with self.assertRaises(ValueError):
             randevu_ekle(randevular, "Veli Ali", "2026-12-10", "14:00", "2")
 
-        # 1 saatlik aralık içinde çakışan saat de engellenmeli
         with self.assertRaises(ValueError):
             randevu_ekle(randevular, "Veli Ali", "2026-12-10", "14:30", "2")
 
-        # İlk randevu iptal edilirse aynı saate yeni randevu eklenebilmeli
         randevu_iptal_et(randevular, r1.randevu_id)
         r2 = randevu_ekle(randevular, "Veli Ali", "2026-12-10", "14:00", "2", vip=True)
         self.assertIsInstance(r2, VipRandevu)
         self.assertEqual(r2.ucret, 1800.0)
 
-    def test_arama_tamamlama_iptal_ve_hata_kontrolu(self) -> None:
-        randevular: list[Randevu] = []
+    def test_arama_tamamlama_iptal_ve_hata_kontrolu(self):
+        randevular = []
         r1 = randevu_ekle(randevular, "Ayşe Yılmaz", "2026-12-11", "10:00", "3")
         r2 = randevu_ekle(randevular, "Mehmet Kaya", "2026-12-11", "11:00", "5")
         r3 = randevu_ekle(randevular, "İrem Karahan", "2026-12-11", "12:00", "1")
@@ -76,25 +67,22 @@ class TestRandevuTakipSistemi(unittest.TestCase):
         randevu_tamamla(randevular, r1.randevu_id)
         self.assertEqual(r1.durum, DURUM_TAMAMLANDI)
 
-        # Tamamlanmış randevu iptal edilememeli
         with self.assertRaises(ValueError):
             randevu_iptal_et(randevular, r1.randevu_id)
 
         randevu_iptal_et(randevular, r2.randevu_id)
         self.assertEqual(r2.durum, DURUM_IPTAL)
 
-        # İptal edilmiş randevu tamamlanamamalı
         with self.assertRaises(ValueError):
             randevu_tamamla(randevular, r2.randevu_id)
 
-        # Geçersiz tarih veya saat formatı ValueError vermeli
         with self.assertRaises(ValueError):
             randevu_ekle(randevular, "Test", "10-12-2026", "10:00", "1")
         with self.assertRaises(ValueError):
             randevu_ekle(randevular, "Test", "2026-12-12", "23:30", "1")
 
-    def test_json_kayit_ve_bozuk_dosya_kontrolu(self) -> None:
-        randevular: list[Randevu] = []
+    def test_json_kayit_ve_bozuk_dosya_kontrolu(self):
+        randevular = []
         randevu_ekle(randevular, "Zeynep Ak", "2026-12-14", "12:00", "4")
         randevu_ekle(randevular, "Can Demir", "2026-12-14", "15:00", "6", vip=True)
 
@@ -110,11 +98,11 @@ class TestRandevuTakipSistemi(unittest.TestCase):
             bozuk_dosya.write_text("{gecersiz json", encoding="utf-8")
             self.assertEqual(randevulari_yukle(bozuk_dosya), [])
 
-    def test_gelir_kar_numpy_ve_pandas_raporu(self) -> None:
-        randevular: list[Randevu] = []
-        r1 = randevu_ekle(randevular, "Müşteri 1", "2026-12-15", "09:00", "1")  # 1200 - 400
-        r2 = randevu_ekle(randevular, "Müşteri 2", "2026-12-15", "10:00", "5")  # 1000 - 200
-        randevu_ekle(randevular, "Müşteri 3", "2026-12-15", "11:00", "2")  # Aktif (dahil değil)
+    def test_gelir_kar_numpy_ve_pandas_raporu(self):
+        randevular = []
+        r1 = randevu_ekle(randevular, "Müşteri 1", "2026-12-15", "09:00", "1")
+        r2 = randevu_ekle(randevular, "Müşteri 2", "2026-12-15", "10:00", "5")
+        randevu_ekle(randevular, "Müşteri 3", "2026-12-15", "11:00", "2")
 
         randevu_tamamla(randevular, r1.randevu_id)
         randevu_tamamla(randevular, r2.randevu_id)

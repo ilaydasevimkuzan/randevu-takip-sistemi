@@ -1,16 +1,10 @@
-"""
-Sağlıklı Yaşam Kompleksi - Terminal Tabanlı Randevu Takip Sistemi
-Ana program giriş noktası.
-"""
-
 import sys
- 
+
 from models import (
     DURUM_AKTIF,
     DURUM_IPTAL,
     DURUM_TAMAMLANDI,
     HIZMET_KATALOGU,
-    Randevu,
 )
 from operations import (
     gelir_kar_hesapla,
@@ -26,8 +20,7 @@ from operations import (
 from storage import VARSAYILAN_DOSYA_YOLU, randevulari_kaydet, randevulari_yukle
 
 
-def konsol_kodlamasini_ayarla() -> None:
-    """Windows terminalinde Türkçe karakterlerin düzgün görünmesini sağlar."""
+def konsol_kodlamasini_ayarla():
     for akis in (sys.stdout, sys.stderr):
         if hasattr(akis, "reconfigure"):
             try:
@@ -36,8 +29,7 @@ def konsol_kodlamasini_ayarla() -> None:
                 pass
 
 
-def menu_goster() -> None:
-    """Ana menü seçeneklerini ekrana yazdırır."""
+def menu_goster():
     print("\n====================================================")
     print("  SAĞLIKLI YAŞAM KOMPLEKSİ - RANDEVU TAKİP SİSTEMİ")
     print("====================================================")
@@ -46,13 +38,12 @@ def menu_goster() -> None:
     print("3. Randevu Ara (Müşteri Adına Göre)")
     print("4. Randevu İptal Et")
     print("5. Randevu Tamamla")
-    print("6. Gelir / Kâr Hesapla (NumPy & Pandas Raporu)")
+    print("6. Gelir / Kâr Hesapla")
     print("0. Çıkış")
     print("----------------------------------------------------")
 
 
-def tam_sayi_al(mesaj: str) -> int | None:
-    """Kullanıcıdan güvenli şekilde tam sayı alır, hatalı girişte uyarı verir."""
+def tam_sayi_al(mesaj):
     girdi = input(mesaj).strip()
     try:
         return int(girdi)
@@ -61,8 +52,7 @@ def tam_sayi_al(mesaj: str) -> int | None:
         return None
 
 
-def islem_randevu_ekle(randevular: list[Randevu]) -> None:
-    """Kullanıcıdan bilgileri alarak yeni randevu ekler ve JSON'a kaydeder."""
+def islem_randevu_ekle(randevular):
     hizmetleri_listele()
     musteri_adi = input("\nMüşteri Adı Soyadı: ").strip()
     tarih = input("Tarih (YYYY-AA-GG, örn. 2026-12-10): ").strip()
@@ -93,8 +83,7 @@ def islem_randevu_ekle(randevular: list[Randevu]) -> None:
         print(f"\n[Uyarı] Randevu eklenemedi: {hata}")
 
 
-def islem_randevulari_listele(randevular: list[Randevu]) -> None:
-    """Kullanıcı seçimine göre tüm veya filtrelenmiş randevuları listeler."""
+def islem_randevulari_listele(randevular):
     print("\nFiltre Seçimi:")
     print("  1. Tümü")
     print("  2. Sadece Aktif Randevular")
@@ -117,8 +106,7 @@ def islem_randevulari_listele(randevular: list[Randevu]) -> None:
     randevu_tablosu_yazdir(sonuc, baslik=baslik)
 
 
-def islem_randevu_ara(randevular: list[Randevu]) -> None:
-    """Müşteri adına göre randevu arar ve sonuçları gösterir."""
+def islem_randevu_ara(randevular):
     musteri_adi = input("\nAranacak müşteri adı (veya bir kısmı): ").strip()
     try:
         eslesenler = randevu_ara(randevular, musteri_adi)
@@ -130,8 +118,7 @@ def islem_randevu_ara(randevular: list[Randevu]) -> None:
         print(f"[Uyarı] {hata}")
 
 
-def islem_randevu_iptal_et(randevular: list[Randevu]) -> None:
-    """Aktif randevuları listeler ve seçilen randevuyu iptal eder."""
+def islem_randevu_iptal_et(randevular):
     aktifler = randevulari_listele(randevular, durum_filtresi=DURUM_AKTIF)
     randevu_tablosu_yazdir(aktifler, baslik="İPTAL EDİLEBİLECEK AKTİF RANDEVULAR")
     if not aktifler:
@@ -152,8 +139,7 @@ def islem_randevu_iptal_et(randevular: list[Randevu]) -> None:
         print(f"[Uyarı] {hata}")
 
 
-def islem_randevu_tamamla(randevular: list[Randevu]) -> None:
-    """Aktif randevuları listeler ve seçilen randevuyu tamamlandı olarak işaretler."""
+def islem_randevu_tamamla(randevular):
     aktifler = randevulari_listele(randevular, durum_filtresi=DURUM_AKTIF)
     randevu_tablosu_yazdir(aktifler, baslik="TAMAMLANABİLECEK AKTİF RANDEVULAR")
     if not aktifler:
@@ -174,14 +160,12 @@ def islem_randevu_tamamla(randevular: list[Randevu]) -> None:
         print(f"[Uyarı] {hata}")
 
 
-def islem_gelir_kar_hesapla(randevular: list[Randevu]) -> None:
-    """Gelir, kâr ve hizmet bazlı istatistikleri hesaplayıp ekrana yazar."""
+def islem_gelir_kar_hesapla(randevular):
     rapor = gelir_kar_hesapla(randevular)
     gelir_raporu_yazdir(rapor)
 
 
-def ana_dongu() -> None:
-    """Programın ana menü döngüsünü çalıştırır."""
+def ana_dongu():
     konsol_kodlamasini_ayarla()
     randevular = randevulari_yukle(VARSAYILAN_DOSYA_YOLU)
     print(f"Sistem başlatıldı. Yüklenen kayıt sayısı: {len(randevular)}")

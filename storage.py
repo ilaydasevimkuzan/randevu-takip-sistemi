@@ -1,20 +1,15 @@
-"""
-JSON dosya okuma/yazma ve veri doğrulama yardımcı fonksiyonları.
-"""
-
 from datetime import datetime
 import json
 from pathlib import Path
 
-from models import DURUM_AKTIF, Randevu, randevu_nesnesi_olustur
+from models import DURUM_AKTIF, randevu_nesnesi_olustur
 
 VARSAYILAN_DOSYA_YOLU = Path(__file__).resolve().parent / "randevular.json"
 ACILIS_SAATI = 8
-KAPANIS_SAATI = 21  # Son randevu başlangıç saati 21:00 (22:00 kapanış)
+KAPANIS_SAATI = 21
 
 
-def tarih_dogrula(tarih_metni: str) -> str:
-    """Tarihi YYYY-AA-GG formatında doğrular ve normalize edilmiş halini döndürür."""
+def tarih_dogrula(tarih_metni):
     temiz = tarih_metni.strip()
     try:
         gecerli_tarih = datetime.strptime(temiz, "%Y-%m-%d")
@@ -25,8 +20,7 @@ def tarih_dogrula(tarih_metni: str) -> str:
     return gecerli_tarih.strftime("%Y-%m-%d")
 
 
-def saat_dogrula(saat_metni: str) -> str:
-    """Saati SS:DD formatında ve çalışma saatleri (08:00-21:00) içinde doğrular."""
+def saat_dogrula(saat_metni):
     temiz = saat_metni.strip()
     try:
         gecerli_saat = datetime.strptime(temiz, "%H:%M")
@@ -44,17 +38,12 @@ def saat_dogrula(saat_metni: str) -> str:
     return gecerli_saat.strftime("%H:%M")
 
 
-def saat_dakikaya_cevir(saat_metni: str) -> int:
-    """SS:DD formatındaki saati gün başından itibaren toplam dakikaya çevirir."""
+def saat_dakikaya_cevir(saat_metni):
     saat, dakika = map(int, saat_metni.split(":"))
     return saat * 60 + dakika
 
 
-def cakisma_kontrol_et(randevular: list[Randevu], tarih: str, saat: str) -> Randevu | None:
-    """
-    Aynı gün ve saatte (1 saatlik seans aralığı içinde) aktif randevu olup olmadığını kontrol eder.
-    Çakışma varsa çakışan Randevu nesnesini, yoksa None döndürür.
-    """
+def cakisma_kontrol_et(randevular, tarih, saat):
     yeni_baslangic = saat_dakikaya_cevir(saat)
     for mevcut in randevular:
         if mevcut.durum != DURUM_AKTIF or mevcut.tarih != tarih:
@@ -66,18 +55,13 @@ def cakisma_kontrol_et(randevular: list[Randevu], tarih: str, saat: str) -> Rand
     return None
 
 
-def yeni_id_uret(randevular: list[Randevu]) -> int:
-    """Mevcut randevulara göre sıradaki benzersiz randevu ID'sini üretir."""
+def yeni_id_uret(randevular):
     if not randevular:
         return 1
     return max(r.randevu_id for r in randevular) + 1
 
 
-def randevulari_yukle(dosya_yolu: str | Path = VARSAYILAN_DOSYA_YOLU) -> list[Randevu]:
-    """
-    JSON dosyasından randevuları yükler.
-    Dosya yoksa veya bozuksa programın çökmesini engeller ve boş liste döndürür.
-    """
+def randevulari_yukle(dosya_yolu=VARSAYILAN_DOSYA_YOLU):
     yol = Path(dosya_yolu)
     if not yol.exists():
         return []
@@ -94,7 +78,7 @@ def randevulari_yukle(dosya_yolu: str | Path = VARSAYILAN_DOSYA_YOLU) -> list[Ra
         print(f"[Uyarı] Randevu dosyası okunurken hata oluştu ({hata}).")
         return []
 
-    randevular: list[Randevu] = []
+    randevular = []
     for indeks, veri in enumerate(ham_liste, start=1):
         try:
             if not isinstance(veri, dict):
@@ -105,11 +89,7 @@ def randevulari_yukle(dosya_yolu: str | Path = VARSAYILAN_DOSYA_YOLU) -> list[Ra
     return randevular
 
 
-def randevulari_kaydet(
-    randevular: list[Randevu],
-    dosya_yolu: str | Path = VARSAYILAN_DOSYA_YOLU,
-) -> bool:
-    """Randevu listesini UTF-8 JSON dosyasına kaydeder."""
+def randevulari_kaydet(randevular, dosya_yolu=VARSAYILAN_DOSYA_YOLU):
     yol = Path(dosya_yolu)
     try:
         yol.parent.mkdir(parents=True, exist_ok=True)

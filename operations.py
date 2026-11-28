@@ -1,17 +1,9 @@
-"""
-Randevu Takip Sistemi - İş Mantığı, NumPy ve Pandas Analiz Fonksiyonları.
-Her işlem ayrı ve tekrar kullanılabilir fonksiyonlar olarak tanımlanmıştır.
-"""
-
-from typing import Any
-
 import numpy as np
 import pandas as pd
 
 from models import (
     DURUM_TAMAMLANDI,
     HIZMET_KATALOGU,
-    Randevu,
     StandartRandevu,
     VipRandevu,
 )
@@ -23,23 +15,16 @@ from storage import (
 )
 
 
-def hizmetleri_listele() -> None:
-    """Mevcut sağlıklı yaşam hizmetlerini ve ücretlerini ekrana yazdırır."""
+def hizmetleri_listele():
     print("\n--- HİZMET LİSTESİ (Her Seans 1 Saat) ---")
-    print(f"{'No':<4} | {'Hizmet Türü':<25} | {'Ücret (TL)':>10} | {'Açıklama'}")
-    print("-" * 85)
+    print(f"{'No':<4} | {'Hizmet Türü':<25} | {'Ücret (TL)':>10}")
+    print("-" * 46)
     for anahtar, bilgi in HIZMET_KATALOGU.items():
-        print(
-            f"{anahtar:<4} | {bilgi['ad']:<25} | {bilgi['ucret']:>10.2f} | {bilgi['aciklama']}"
-        )
-    print(
-        f"\nNot: VIP randevu seçeneğinde +{VipRandevu.VIP_EK_UCRET:.2f} TL "
-        "(özel oda ve ikram paketi) eklenir."
-    )
+        print(f"{anahtar:<4} | {bilgi['ad']:<25} | {bilgi['ucret']:>10.2f}")
+    print(f"\nNot: VIP randevuda +{VipRandevu.VIP_EK_UCRET:.2f} TL eklenir.")
 
 
-def randevu_id_ile_bul(randevular: list[Randevu], randevu_id: int) -> Randevu | None:
-    """Verilen ID değerine sahip randevuyu döndürür, yoksa None döner."""
+def randevu_id_ile_bul(randevular, randevu_id):
     for randevu in randevular:
         if randevu.randevu_id == randevu_id:
             return randevu
@@ -47,17 +32,14 @@ def randevu_id_ile_bul(randevular: list[Randevu], randevu_id: int) -> Randevu | 
 
 
 def randevu_ekle(
-    randevular: list[Randevu],
-    musteri_adi: str,
-    tarih: str,
-    saat: str,
-    hizmet_anahtari: str,
-    vip: bool = False,
-    ozel_not: str = "",
-) -> Randevu:
-    """
-    Doğrulamaları ve saat çakışması kontrolünü yaparak yeni randevu ekler.
-    """
+    randevular,
+    musteri_adi,
+    tarih,
+    saat,
+    hizmet_anahtari,
+    vip=False,
+    ozel_not="",
+):
     temiz_ad = musteri_adi.strip()
     if not temiz_ad:
         raise ValueError("Müşteri adı boş olamaz.")
@@ -73,15 +55,14 @@ def randevu_ekle(
     if cakisan is not None:
         raise ValueError(
             f"Çakışma tespit edildi! {gecerli_tarih} tarihinde {cakisan.saat} saatinde "
-            f"({cakisan.musteri_adi} - {cakisan.hizmet_turu}) zaten aktif bir randevu var. "
-            "Her randevu 1 saat sürdüğü için aynı zaman dilimine yeni aktif randevu eklenemez."
+            f"({cakisan.musteri_adi} - {cakisan.hizmet_turu}) zaten aktif bir randevu var."
         )
 
     hizmet = HIZMET_KATALOGU[anahtar]
     yeni_id = yeni_id_uret(randevular)
 
     if vip:
-        yeni_randevu: Randevu = VipRandevu(
+        yeni_randevu = VipRandevu(
             randevu_id=yeni_id,
             musteri_adi=temiz_ad,
             tarih=gecerli_tarih,
@@ -106,14 +87,7 @@ def randevu_ekle(
     return yeni_randevu
 
 
-def randevulari_listele(
-    randevular: list[Randevu],
-    durum_filtresi: str | None = None,
-) -> list[Randevu]:
-    """
-    Randevuları tarih ve saate göre sıralı şekilde listeler.
-    İsteğe bağlı olarak duruma göre filtreler.
-    """
+def randevulari_listele(randevular, durum_filtresi=None):
     if durum_filtresi:
         liste = [r for r in randevular if r.durum == durum_filtresi]
     else:
@@ -122,13 +96,11 @@ def randevulari_listele(
     return sorted(liste, key=lambda r: (r.tarih, r.saat, r.randevu_id))
 
 
-def _turkce_kucuk_harf(metin: str) -> str:
-    """Türkçe büyük/küçük harf dönüşümünü (İ/I ayrımıyla) tutarlı hale getirir."""
+def _turkce_kucuk_harf(metin):
     return metin.replace("İ", "i").replace("I", "ı").lower()
 
 
-def randevu_ara(randevular: list[Randevu], musteri_adi: str) -> list[Randevu]:
-    """Müşteri adına göre büyük/küçük harf duyarsız arama yapar."""
+def randevu_ara(randevular, musteri_adi):
     aranan = _turkce_kucuk_harf(musteri_adi.strip())
     if not aranan:
         raise ValueError("Aramak için en az bir karakter girmelisiniz.")
@@ -139,8 +111,7 @@ def randevu_ara(randevular: list[Randevu], musteri_adi: str) -> list[Randevu]:
     return sorted(eslesenler, key=lambda r: (r.tarih, r.saat, r.randevu_id))
 
 
-def randevu_iptal_et(randevular: list[Randevu], randevu_id: int) -> Randevu:
-    """ID'si verilen aktif randevuyu iptal eder."""
+def randevu_iptal_et(randevular, randevu_id):
     randevu = randevu_id_ile_bul(randevular, randevu_id)
     if randevu is None:
         raise ValueError(f"#{randevu_id} numaralı randevu bulunamadı.")
@@ -148,8 +119,7 @@ def randevu_iptal_et(randevular: list[Randevu], randevu_id: int) -> Randevu:
     return randevu
 
 
-def randevu_tamamla(randevular: list[Randevu], randevu_id: int) -> Randevu:
-    """ID'si verilen aktif randevuyu tamamlandı olarak işaretler."""
+def randevu_tamamla(randevular, randevu_id):
     randevu = randevu_id_ile_bul(randevular, randevu_id)
     if randevu is None:
         raise ValueError(f"#{randevu_id} numaralı randevu bulunamadı.")
@@ -157,11 +127,7 @@ def randevu_tamamla(randevular: list[Randevu], randevu_id: int) -> Randevu:
     return randevu
 
 
-def gelir_kar_hesapla(randevular: list[Randevu]) -> dict[str, Any]:
-    """
-    Tamamlanan randevular üzerinden toplam gelir, maliyet, kâr, kâr yüzdesi,
-    NumPy ile ortalama hizmet ücreti ve Pandas ile hizmet bazlı dağılımı hesaplar.
-    """
+def gelir_kar_hesapla(randevular):
     tamamlananlar = [r for r in randevular if r.durum == DURUM_TAMAMLANDI]
     if not tamamlananlar:
         bos_tablo = pd.DataFrame(
@@ -184,7 +150,6 @@ def gelir_kar_hesapla(randevular: list[Randevu]) -> dict[str, Any]:
             "hizmet_tablosu": bos_tablo,
         }
 
-    # NumPy ile ücret, maliyet ve ortalama hesaplamaları
     ucretler = np.array([r.ucret for r in tamamlananlar], dtype=float)
     maliyetler = np.array([r.maliyet for r in tamamlananlar], dtype=float)
 
@@ -194,7 +159,6 @@ def gelir_kar_hesapla(randevular: list[Randevu]) -> dict[str, Any]:
     kar_yuzdesi = float((toplam_kar / toplam_gelir) * 100.0) if toplam_gelir > 0 else 0.0
     ortalama_ucret = float(np.mean(ucretler))
 
-    # Pandas ile hizmet türlerine göre tamamlanan randevu sayısı, gelir ve kâr analizi
     kayit_satirlari = [
         {
             "Hizmet Türü": r.hizmet_turu,
@@ -233,8 +197,7 @@ def gelir_kar_hesapla(randevular: list[Randevu]) -> dict[str, Any]:
     }
 
 
-def randevu_tablosu_yazdir(randevular: list[Randevu], baslik: str = "RANDEVU LİSTESİ") -> None:
-    """Randevu listesini terminalde düzenli bir tablo olarak gösterir."""
+def randevu_tablosu_yazdir(randevular, baslik="RANDEVU LİSTESİ"):
     print(f"\n=== {baslik} ({len(randevular)} kayıt) ===")
     if not randevular:
         print("Gösterilecek randevu kaydı bulunamadı.")
@@ -249,8 +212,7 @@ def randevu_tablosu_yazdir(randevular: list[Randevu], baslik: str = "RANDEVU Lİ
         print(randevu.ozet_satiri())
 
 
-def gelir_raporu_yazdir(rapor: dict[str, Any]) -> None:
-    """Gelir, kâr, NumPy ortalaması ve Pandas hizmet özetini ekrana yazdırır."""
+def gelir_raporu_yazdir(rapor):
     print("\n================ GELİR VE KÂR RAPORU ================")
     if rapor["tamamlanan_sayisi"] == 0:
         print("Henüz tamamlanmış randevu bulunmadığı için gelir hesaplanamadı.")
